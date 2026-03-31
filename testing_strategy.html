@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>O&R CARE Dashboard MVP – Testing Strategy</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
+  body { background: #2b2b2b; }
+
+  .slide {
+    width: 1100px;
+    min-height: 618px;
+    background: #fff;
+    margin: 32px auto;
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 6px 32px rgba(0,0,0,0.5);
+    position: relative;
+  }
+
+  /* ── COLOR PALETTE ── */
+  :root {
+    --orange: #E87722;
+    --purple: #7B5EA7;
+    --purple-light: #C5B3DC;
+    --purple-pale: #EDE8F5;
+    --gray-dark: #4A4A4A;
+    --gray-mid: #7A7A7A;
+    --gray-light: #EEEEEE;
+    --red-star: #C0392B;
+  }
+
+  /* ── SLIDE HEADER BAND ── */
+  .slide-header {
+    background: var(--orange);
+    color: #fff;
+    padding: 18px 36px 14px;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+  .slide-header .sub { font-size: 13px; font-weight: 400; opacity: 0.9; margin-top: 2px; }
+
+  /* ── SLIDE 1 – TITLE ── */
+  .slide-title {
+    background: linear-gradient(135deg, #4A2D6B 0%, #7B5EA7 60%, var(--orange) 100%);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    min-height: 618px; text-align: center; color: #fff; padding: 60px;
+  }
+  .slide-title .eyebrow { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.8; margin-bottom: 12px; }
+  .slide-title h1 { font-size: 40px; font-weight: 800; line-height: 1.15; margin-bottom: 18px; }
+  .slide-title .tagline { font-size: 16px; opacity: 0.85; max-width: 600px; }
+  .slide-title .meta { margin-top: 40px; font-size: 13px; opacity: 0.65; }
+
+  /* ── BODY AREA ── */
+  .body { padding: 28px 36px; }
+
+  /* ── SLIDE 2 – WHAT'S MISSING ── */
+  .gap-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px; }
+  .gap-card {
+    border-radius: 8px; padding: 18px 20px;
+  }
+  .gap-card.current { background: #FDF3E7; border-left: 4px solid var(--orange); }
+  .gap-card.improved { background: var(--purple-pale); border-left: 4px solid var(--purple); }
+  .gap-card h3 { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .8px; margin-bottom: 12px; color: var(--gray-dark); }
+  .gap-card ul { list-style: none; }
+  .gap-card ul li { font-size: 13px; color: var(--gray-dark); padding: 5px 0 5px 20px; border-bottom: 1px solid rgba(0,0,0,0.05); position: relative; }
+  .gap-card ul li:last-child { border-bottom: none; }
+  .gap-card.current ul li::before { content: "✗"; position: absolute; left: 0; color: #C0392B; font-weight: 700; }
+  .gap-card.improved ul li::before { content: "✓"; position: absolute; left: 0; color: #27AE60; font-weight: 700; }
+
+  /* ── SLIDE 3 – TESTING PHASES TIMELINE ── */
+  .timeline-wrap { margin-top: 22px; }
+  .tl-months { display: grid; grid-template-columns: 140px 1fr 1fr 1fr 1fr; gap: 0; }
+  .tl-month-label {
+    text-align: center; font-size: 12px; font-weight: 700; color: #fff;
+    background: var(--gray-dark); padding: 7px 0; letter-spacing: .5px;
+  }
+  .tl-month-label:first-child { background: transparent; }
+  .tl-month-label.orange { background: var(--orange); }
+
+  .tl-row { display: grid; grid-template-columns: 140px 1fr 1fr 1fr 1fr; gap: 0; align-items: center; min-height: 44px; border-top: 1px solid #e0e0e0; }
+  .tl-row:last-child { border-bottom: 1px solid #e0e0e0; }
+  .tl-label { font-size: 12px; font-weight: 600; color: var(--gray-dark); padding: 8px 10px 8px 0; line-height: 1.3; }
+  .tl-cells { display: contents; }
+  .tl-bar {
+    margin: 5px 4px; border-radius: 5px; padding: 7px 10px;
+    font-size: 11px; font-weight: 600; color: #fff; text-align: center;
+    line-height: 1.3;
+  }
+  .bar-purple { background: var(--purple); }
+  .bar-purple-light { background: var(--purple-light); color: #333; }
+  .bar-orange { background: var(--orange); }
+  .bar-gray { background: #9E9E9E; }
+  .bar-green { background: #27AE60; }
+  .bar-red { background: #C0392B; }
+  .tl-empty { margin: 5px 4px; }
+
+  .milestone {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 11px; font-weight: 700; color: var(--red-star);
+    padding: 4px 8px;
+  }
+  .star { font-size: 16px; }
+
+  /* ── SLIDE 4 – PHASE DETAIL CARDS ── */
+  .phase-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 20px; }
+  .phase-card { border-radius: 8px; overflow: hidden; }
+  .phase-card-head { padding: 10px 12px; color: #fff; font-size: 12px; font-weight: 700; text-align: center; }
+  .phase-card-body { background: var(--purple-pale); padding: 12px; }
+  .phase-card-body p { font-size: 11px; color: var(--gray-dark); margin-bottom: 6px; font-weight: 600; }
+  .phase-card-body ul { list-style: none; }
+  .phase-card-body ul li { font-size: 11px; color: var(--gray-dark); padding: 3px 0 3px 14px; position: relative; }
+  .phase-card-body ul li::before { content: "•"; position: absolute; left: 0; color: var(--purple); }
+  .phase-num { display: inline-block; background: rgba(255,255,255,0.25); border-radius: 10px; font-size: 10px; padding: 1px 7px; margin-bottom: 4px; }
+
+  /* ── SLIDE 5 – GO/NO-GO ── */
+  .gng-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-top: 20px; }
+  .gng-card { border-radius: 8px; overflow: hidden; }
+  .gng-head { padding: 10px 14px; color: #fff; font-size: 13px; font-weight: 700; }
+  .gng-body { padding: 14px; }
+  .gng-body ul { list-style: none; }
+  .gng-body ul li { font-size: 12px; color: var(--gray-dark); padding: 6px 0 6px 20px; border-bottom: 1px solid #e8e8e8; position: relative; }
+  .gng-body ul li:last-child { border-bottom: none; }
+  .gng-body ul li::before { content: "✓"; position: absolute; left: 0; color: #27AE60; font-weight: 700; }
+
+  .badge-row { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+  .badge {
+    border-radius: 20px; padding: 6px 16px; font-size: 12px; font-weight: 700; color: #fff;
+  }
+
+  /* ── SLIDE 6 – RISK TABLE ── */
+  table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 12px; }
+  thead th { background: var(--purple); color: #fff; padding: 10px 14px; text-align: left; font-size: 12px; }
+  tbody tr:nth-child(even) { background: var(--purple-pale); }
+  tbody td { padding: 10px 14px; color: var(--gray-dark); vertical-align: top; border-bottom: 1px solid #e0e0e0; }
+  .pill {
+    display: inline-block; border-radius: 12px; padding: 2px 10px;
+    font-size: 10px; font-weight: 700; color: #fff;
+  }
+  .pill-red { background: #C0392B; }
+  .pill-yellow { background: #E67E22; }
+  .pill-green { background: #27AE60; }
+
+  /* ── SLIDE LABEL ── */
+  .slide-num {
+    position: absolute; bottom: 12px; right: 18px;
+    font-size: 10px; color: #bbb;
+  }
+
+  /* ── CALLOUT BOX ── */
+  .callout {
+    background: var(--purple-pale); border-left: 4px solid var(--purple);
+    border-radius: 4px; padding: 12px 16px; margin-top: 18px;
+    font-size: 12px; color: var(--gray-dark); line-height: 1.5;
+  }
+  .callout strong { color: var(--purple); }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════
+     SLIDE 1 – TITLE
+══════════════════════════════════════════════════════════ -->
+<div class="slide">
+  <div class="slide-title">
+    <div class="eyebrow">O&amp;R CARE · NY/NJ Residential Customer Dashboard MVP</div>
+    <h1>Testing Strategy &amp;<br>Quality Assurance Plan</h1>
+    <div class="tagline">Ensuring a reliable, data-accurate, and user-ready launch by June 18, 2026</div>
+    <div class="meta">Executive Overview · March 2026</div>
+  </div>
+  <div class="slide-num">1 / 6</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     SLIDE 2 – WHAT'S CHANGING (gaps vs. improvements)
+══════════════════════════════════════════════════════════ -->
+<div class="slide">
+  <div class="slide-header">
+    What This Strategy Adds
+    <div class="sub">Moving from a delivery timeline to an accountable testing framework</div>
+  </div>
+  <div class="body">
+    <div class="gap-grid">
+      <div class="gap-card current">
+        <h3>Current View (timeline only)</h3>
+        <ul>
+          <li>Phases shown but no test objectives defined</li>
+          <li>No ownership or accountable team named</li>
+          <li>No pass/fail criteria before promotion</li>
+          <li>UAT is a single box — no scope or scale</li>
+          <li>No risk or contingency if milestones slip</li>
+          <li>Launch date visible but no go/no-go gate</li>
+        </ul>
+      </div>
+      <div class="gap-card improved">
+        <h3>Proposed Strategy (this deck)</h3>
+        <ul>
+          <li>Each phase has clear scope &amp; test objectives</li>
+          <li>Owners assigned: Dev, QA, Product, Client</li>
+          <li>Explicit entry/exit criteria per environment</li>
+          <li>UAT broken out: scenarios, users, sign-off</li>
+          <li>Risk register with mitigations built in</li>
+          <li>Formal go/no-go gate before June 18 launch</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout">
+      <strong>Why it matters:</strong> The dashboard serves real customer energy data. A defect in usage comparisons or recommendations reaches every CARE-enrolled customer at launch. Structured testing protects the customer experience and O&amp;R's credibility.
+    </div>
+  </div>
+  <div class="slide-num">2 / 6</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     SLIDE 3 – TESTING TIMELINE (enhanced Gantt)
+══════════════════════════════════════════════════════════ -->
+<div class="slide">
+  <div class="slide-header">
+    Testing Phases Mapped to Delivery Timeline
+    <div class="sub">2026 · March → June 18 Launch</div>
+  </div>
+  <div class="body">
+    <div class="timeline-wrap">
+
+      <!-- Month headers -->
+      <div class="tl-months">
+        <div class="tl-month-label" style="background:transparent;"></div>
+        <div class="tl-month-label">March</div>
+        <div class="tl-month-label">April</div>
+        <div class="tl-month-label">May</div>
+        <div class="tl-month-label orange">June</div>
+      </div>
+
+      <!-- Row: Back-End / API Testing -->
+      <div class="tl-row">
+        <div class="tl-label">1. Back-End &amp; API Testing</div>
+        <div class="tl-bar bar-purple" style="grid-column:2/4;">API contracts · DB validation · Data extract accuracy</div>
+        <div class="tl-empty"></div>
+        <div class="tl-empty"></div>
+      </div>
+
+      <!-- Row: milestone -->
+      <div class="tl-row" style="min-height:28px;">
+        <div class="tl-label" style="font-size:10px;color:#999;">Milestone</div>
+        <div class="milestone" style="justify-content:flex-end;padding-right:8px;"><span class="star">★</span> Back-end Ready Mar 30</div>
+        <div class="tl-empty"></div>
+        <div class="tl-empty"></div>
+        <div class="tl-empty"></div>
+      </div>
+
+      <!-- Row: Integration / Env Promotion -->
+      <div class="tl-row">
+        <div class="tl-label">2. Integration &amp; Env Promotion</div>
+        <div class="tl-empty"></div>
+        <div class="tl-bar bar-purple">Smoke tests · Config validation · Data pipeline end-to-end</div>
+        <div class="tl-empty"></div>
+        <div class="tl-empty"></div>
+      </div>
+
+      <!-- Row: Front-End / Integration Testing -->
+      <div class="tl-row">
+        <div class="tl-label">3. Front-End Integration Testing</div>
+        <div class="tl-empty"></div>
+        <div class="tl-bar bar-orange" style="grid-column:3/5;">UI ↔ API binding · Data rendering · Responsive &amp; browser compat</div>
+        <div class="tl-empty"></div>
+      </div>
+
+      <!-- Row: Iterative FE/BE Testing -->
+      <div class="tl-row">
+        <div class="tl-label">4. Iterative FE–BE Regression</div>
+        <div class="tl-empty"></div>
+        <div class="tl-empty"></div>
+        <div class="tl-bar bar-purple-light">Regression cycles · Defect fix verification · Brillion API checks</div>
+        <div class="tl-empty"></div>
+      </div>
+
+      <!-- Row: Performance Testing -->
+      <div class="tl-row">
+        <div class="tl-label">5. Performance &amp; Security</div>
+        <div class="tl-empty"></div>
+        <div class="tl-empty"></div>
+        <div class="tl-bar bar-gray">Load testing · Data privacy review · OWASP checks</div>
+        <div class="tl-empty"></div>
+      </div>
+
+      <!-- Row: UAT -->
+      <div class="tl-row">
+        <div class="tl-label">6. Pre-Prod UAT</div>
+        <div class="tl-empty"></div>
+        <div class="tl-empty"></div>
+        <div class="tl-empty"></div>
+        <div class="tl-bar bar-green">Client sign-off · CARE user scenarios · Accessibility</div>
+      </div>
+
+      <!-- Row: Launch milestone -->
+      <div class="tl-row" style="min-height:28px;">
+        <div class="tl-label" style="font-size:10px;color:#999;">Milestone</div>
+        <div class="tl-empty"></div>
+        <div class="tl-empty"></div>
+        <div class="tl-empty"></div>
+        <div class="milestone"><span class="star">★</span> Launch Jun 18</div>
+      </div>
+
+    </div>
+  </div>
+  <div class="slide-num">3 / 6</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     SLIDE 4 – PHASE DETAIL CARDS
+══════════════════════════════════════════════════════════ -->
+<div class="slide">
+  <div class="slide-header">
+    What Gets Tested — Phase by Phase
+    <div class="sub">Scope, ownership, and exit criteria for each testing phase</div>
+  </div>
+  <div class="body">
+    <div class="phase-grid">
+
+      <div class="phase-card">
+        <div class="phase-card-head" style="background:var(--purple);">
+          <div class="phase-num">Phase 1</div><br>Back-End &amp; API
+        </div>
+        <div class="phase-card-body">
+          <p>Owner: Dev Team</p>
+          <ul>
+            <li>API response contracts</li>
+            <li>DB query accuracy</li>
+            <li>Data extract completeness</li>
+            <li>File intake pipeline</li>
+          </ul>
+          <p style="margin-top:10px;">Exit: 0 P1 defects, API spec signed off</p>
+        </div>
+      </div>
+
+      <div class="phase-card">
+        <div class="phase-card-head" style="background:var(--purple);">
+          <div class="phase-num">Phase 2</div><br>Integration &amp; Promotion
+        </div>
+        <div class="phase-card-body">
+          <p>Owner: Dev + QA</p>
+          <ul>
+            <li>Env config validation</li>
+            <li>Smoke test suite (20+ cases)</li>
+            <li>End-to-end data flow</li>
+            <li>Brillion MVP connectivity</li>
+          </ul>
+          <p style="margin-top:10px;">Exit: All smokes pass, data visible in int env</p>
+        </div>
+      </div>
+
+      <div class="phase-card">
+        <div class="phase-card-head" style="background:var(--orange);">
+          <div class="phase-num">Phase 3 &amp; 4</div><br>FE Build &amp; Regression
+        </div>
+        <div class="phase-card-body">
+          <p>Owner: QA + FE Dev</p>
+          <ul>
+            <li>UI ↔ API data binding</li>
+            <li>Chart / usage display accuracy</li>
+            <li>Cross-browser &amp; mobile</li>
+            <li>Regression on each sprint</li>
+          </ul>
+          <p style="margin-top:10px;">Exit: &lt;5 open P2, zero P1 defects</p>
+        </div>
+      </div>
+
+      <div class="phase-card">
+        <div class="phase-card-head" style="background:var(--green, #27AE60);" style="background:#27AE60;">
+          <div class="phase-num">Phase 5 &amp; 6</div><br>Perf · Security · UAT
+        </div>
+        <div class="phase-card-body">
+          <p>Owner: QA + Product + Client</p>
+          <ul>
+            <li>Load: 500 concurrent users</li>
+            <li>Data privacy / PII check</li>
+            <li>CARE customer scenarios</li>
+            <li>Client formal sign-off</li>
+          </ul>
+          <p style="margin-top:10px;">Exit: UAT signed off, no P1/P2 open</p>
+        </div>
+      </div>
+
+    </div>
+    <div class="callout">
+      <strong>Key addition:</strong> Each phase has a defined <strong>exit gate</strong> — no phase advances without meeting its criteria. This prevents defect carry-forward and protects the June 18 date.
+    </div>
+  </div>
+  <div class="slide-num">4 / 6</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     SLIDE 5 – GO / NO-GO CRITERIA
+══════════════════════════════════════════════════════════ -->
+<div class="slide">
+  <div class="slide-header">
+    Launch Go / No-Go Criteria — June 18
+    <div class="sub">Three dimensions must all be green before launch proceeds</div>
+  </div>
+  <div class="body">
+    <div class="gng-grid">
+
+      <div class="gng-card">
+        <div class="gng-head" style="background:var(--purple);">Technical Readiness</div>
+        <div class="gng-body">
+          <ul>
+            <li>Zero Priority 1 defects open</li>
+            <li>All API endpoints responding &lt;2s p95</li>
+            <li>Data pipeline validated end-to-end</li>
+            <li>Brillion MVP integration confirmed</li>
+            <li>Pre-prod environment stable 72 hrs</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="gng-card">
+        <div class="gng-head" style="background:var(--orange);">User Acceptance</div>
+        <div class="gng-body">
+          <ul>
+            <li>UAT sign-off received from O&amp;R stakeholder</li>
+            <li>All CARE customer scenarios pass</li>
+            <li>Usage comparison data verified accurate</li>
+            <li>Recommendations engine spot-checked</li>
+            <li>Accessibility baseline met (WCAG 2.1 AA)</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="gng-card">
+        <div class="gng-head" style="background:#27AE60;">Operational Readiness</div>
+        <div class="gng-body">
+          <ul>
+            <li>Runbook &amp; rollback plan documented</li>
+            <li>Support team briefed on known issues</li>
+            <li>Monitoring &amp; alerting configured</li>
+            <li>Data privacy review completed</li>
+            <li>Launch communication approved</li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+    <div class="badge-row">
+      <div class="badge" style="background:#27AE60;">GO → Launch June 18</div>
+      <div class="badge" style="background:#C0392B;">NO-GO → Escalate &amp; re-plan within 48 hrs</div>
+    </div>
+  </div>
+  <div class="slide-num">5 / 6</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     SLIDE 6 – RISK REGISTER
+══════════════════════════════════════════════════════════ -->
+<div class="slide">
+  <div class="slide-header">
+    Key Risks &amp; Mitigations
+    <div class="sub">Top risks to the June 18 launch date with active mitigations</div>
+  </div>
+  <div class="body">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:22%;">Risk</th>
+          <th style="width:10%;">Impact</th>
+          <th style="width:10%;">Likelihood</th>
+          <th style="width:30%;">Mitigation</th>
+          <th style="width:15%;">Owner</th>
+          <th style="width:13%;">Trigger Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Back-end API defects discovered late</td>
+          <td><span class="pill pill-red">High</span></td>
+          <td><span class="pill pill-yellow">Med</span></td>
+          <td>API contract tests automated in CI from March 30 — catch regressions before FE integration</td>
+          <td>Dev Lead</td>
+          <td>April 10</td>
+        </tr>
+        <tr>
+          <td>Data accuracy issues in usage comparisons</td>
+          <td><span class="pill pill-red">High</span></td>
+          <td><span class="pill pill-yellow">Med</span></td>
+          <td>Golden dataset validation against known customer records in integration env</td>
+          <td>QA + Data Eng</td>
+          <td>April 15</td>
+        </tr>
+        <tr>
+          <td>Brillion MVP delays impacting dashboard</td>
+          <td><span class="pill pill-red">High</span></td>
+          <td><span class="pill pill-yellow">Med</span></td>
+          <td>Mock Brillion API for FE/BE testing; real integration tested in May regression cycle</td>
+          <td>Tech Lead</td>
+          <td>May 1</td>
+        </tr>
+        <tr>
+          <td>UAT feedback volume delays sign-off</td>
+          <td><span class="pill pill-yellow">Med</span></td>
+          <td><span class="pill pill-yellow">Med</span></td>
+          <td>UAT scenarios pre-approved by Product; prioritize must-pass vs. nice-to-have</td>
+          <td>Product Owner</td>
+          <td>June 5</td>
+        </tr>
+        <tr>
+          <td>Performance degradation under real load</td>
+          <td><span class="pill pill-red">High</span></td>
+          <td><span class="pill pill-green">Low</span></td>
+          <td>Load test 500 concurrent users in May; scale plan ready if thresholds not met</td>
+          <td>Dev + Infra</td>
+          <td>May 20</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="callout">
+      <strong>Recommendation:</strong> Review this risk register weekly in the existing project sync. Escalate any <strong>High + Medium</strong> risk that doesn't have a closed mitigation by its trigger date.
+    </div>
+  </div>
+  <div class="slide-num">6 / 6</div>
+</div>
+
+</body>
+</html>
